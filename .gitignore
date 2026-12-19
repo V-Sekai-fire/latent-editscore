@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Run outputs (never committed — see README; model-derived)
+out/
+*.glb
+*.npz
+*.npy
+*.obj
+*.ply
+*.png
+*.f64
+*.u8
+SHA256SUMS
+
+# External, user-supplied inputs (never vendored)
+a3d-pinned/
+hf/
+frontier-it1-data/
+
+# Nix
+result
+result-*

@@ -1,0 +1,20 @@
+version = 1
+SPDX-PackageName = "latent-editscore"
+SPDX-PackageDownloadLocation = "https://github.com/V-Sekai-fire/latent-editscore"
+
+# Our own files that cannot carry an inline SPDX comment (JSON) or that we annotate
+# in aggregate (Markdown, dotfiles, the Nix lock).
+[[annotations]]
+path = ["levels.json", "**.md", ".gitignore", "flake.lock", ".github/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 K. S. Ernest (iFire) Lee"
+SPDX-License-Identifier = "MIT"
+
+# a3d_dirty.patch is a diff against the pinned Alchemy3D checkout (github.com/libd1/Alchemy3D),
+# recorded so a scored run reproduces the exact working-tree state. It is a derivative of
+# Apache-2.0 code.
+[[annotations]]
+path = "a3d_dirty.patch"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2024 Alchemy3D authors and contributors"
+SPDX-License-Identifier = "Apache-2.0"

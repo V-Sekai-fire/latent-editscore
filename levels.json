@@ -1,0 +1,43 @@
+{
+  "iteration": 6,
+  "milestone": "A",
+  "pre_registered": "2026-12-18",
+  "method": "frontier-learning (success fixed BEFORE the run; measurement decides; seeds = distinct problems; a clean negative is valid)",
+  "governing_doc": "docs/methodology.md",
+  "grader": "verifiable geometric mm-vs-.target through the TRUE id-field correspondence (NOT a learned reward, NOT nearest-surface)",
+  "bar_mm": 1.0,
+  "jaw_moved_min_mm": 3.0,
+  "held_out_intensity": 0.6,
+  "train_intensities": [0.25, 0.5, 0.75, 1.0],
+  "n_train_phenotypes": 16,
+  "n_test_phenotypes": 8,
+  "test_phenotype_seed": 60006,
+  "train_phenotype_seed": 16016,
+  "grading": "PER-LEVEL region: the vertices THIS faceunit's .target moves (>=0.5 mm) are the moved region; source-kept is its complement. NOT the global jaw mask (a perfect browInnerUp would otherwise dump brow motion into source-kept and REJECT). Derived at runtime by data_build.moved_region_from_target.",
+  "lora_scope": "ONE shared LoRA per flow (shape + SS) trained across all 3 covered shapes (A1 'jawOpen + small covered set'), graded per level. A second add_lora on the same model raises; this is the pinned choice. The tie-break's alternate players (attention-only regex, text cond) are NOT trained in this run -- only the primary player (wide regex, 52-d weight-vector cond) runs; running the A/B is a follow-up.",
+  "levels": [
+    {"id": "L1", "shape": "jawOpen",        "target_max_mm_it1": 38.74, "moved_min_mm": 3.0, "note": "large"},
+    {"id": "L2", "shape": "mouthLowerDown", "target_max_mm_it1": 4.91,  "moved_min_mm": 1.5, "note": "smallest covered; ANNY splits into mouthLowerDownLeft/Right -> both cond slots set"},
+    {"id": "L3", "shape": "browInnerUp",    "target_max_mm_it1": null,  "moved_min_mm": 2.0, "note": "one mid shape (fallback mouthPucker); exact mid + moved_min pinned from anny_target_deltas.json at setup"}
+  ],
+  "lora": {
+    "primary_modules": ["to_qkv|to_q|to_kv|to_out", "\\.mlp\\.[02]$", "adaLN_modulation", "input_layer|out_layer"],
+    "fallback_modules": ["to_qkv|to_q|to_kv|to_out"],
+    "rank": 32,
+    "freeze_base": true,
+    "flows": ["shape_slat_flow_model", "sparse_structure_flow_model"],
+    "condition_primary": "52-d ARKit weight vector -> MLP -> cond_channels(1024) cross-attn",
+    "condition_fallback": "cached TextEncoder(Qwen3.5-2B) -> TextProjection(2048->1024)"
+  },
+  "success_all_must_hold_per_held_out_phenotype": [
+    "Gate 0 passed (true corr reaches <= 1.0 mm on the perfect P1 target)",
+    "jaw-region per-vertex RMS <= 1.0 mm vs .target (ANNY topology, native mm)",
+    "source-kept (non-jaw) <= 1.0 mm",
+    "jaw_moved >= 3.0 mm (it actually opened)",
+    "same on the covered ladder (mouthLowerDown, one mid), reported per shape",
+    "all calibration controls resolve (null lane x2, planted defects REJECT 8/8, id-shuffle FAIL, similarity recovered)"
+  ],
+  "regret": "per level s = #held-out phenotypes passing all criteria out of 8; regret = 1[s>=1] - s/8; level is on the frontier if regret > 0",
+  "winner_rule": "Keep the LoRA-the-latent route ONLY IF Gate 0 passes AND held-out-phenotype covered results clear jaw<=1.0 AND source-kept<=1.0 AND jaw_moved>=3.0 with all controls resolving, beating It1 (20.4/6.2 mm, s=0) and It4 (16.0/8.9 mm, s=0) toward <=1.0 mm. Over seeds (= held-out phenotypes/intensities): lowest mean; paired-SE tie -> simpler player (attention-only regex over wide; weight-vector cond over text cond). A clean negative (LoRA cannot reach the magnitude with the true correspondence, OR Gate 0 cannot pass) is VALID and means covered shapes use .target + robust-weight-transfer directly, no latent round-trip.",
+  "baselines_reported_beside": {"it1_text_instruct": [20.4, 6.2], "it4_tiled": [16.0, 8.9]}
+}
