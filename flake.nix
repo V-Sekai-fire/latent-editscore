@@ -67,9 +67,13 @@
             touch $out
           '';
           # Every source file byte-compiles.
-          byte-compile = pkgs.runCommand "byte-compile" { buildInputs = [ checkPyLight ]; } ''
-            cd ${self}
-            ${checkPyLight}/bin/python -m compileall -q it6 scripts uvraster *.py
+          # Bare python (no deps — compileall only parses, never imports), compiling a
+          # WRITABLE copy: ${self} is the read-only store, so in-place __pycache__ writes
+          # would fail with PermissionError.
+          byte-compile = pkgs.runCommand "byte-compile" { } ''
+            cp -r --no-preserve=mode,ownership ${self} src
+            cd src
+            ${pkgsCpu.python312}/bin/python -m compileall -q it6 scripts uvraster *.py
             touch $out
           '';
         };

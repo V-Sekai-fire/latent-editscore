@@ -15,11 +15,9 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@main
       - name: reuse lint
         run: nix run nixpkgs#reuse -- lint
-      - name: hermetic checks (torch-free; fast on hosted runners)
-        # Only the torch-free checks run here: the pure numpy/scipy/trimesh grader and
-        # byte-compile. uvraster-tests needs CPU torch (slow/uncached on hosted runners),
-        # so it stays in `nix flake check` for local/dev runs with a warm cache.
-        run: |
-          nix build -L \
-            '.#checks.x86_64-linux.grader-synthetic' \
-            '.#checks.x86_64-linux.byte-compile'
+      - name: byte-compile (fast, no heavy closure)
+        # The hosted gate is REUSE compliance + that every source file compiles. The
+        # functional tests (grader-synthetic needs scipy/trimesh, uvraster-tests needs
+        # CPU torch) build large/uncached closures on hosted runners, so they run via
+        # `nix flake check` locally / with a warm cache, not here.
+        run: nix build -L '.#checks.x86_64-linux.byte-compile'
