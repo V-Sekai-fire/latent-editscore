@@ -27,6 +27,9 @@
         py = pkgs.python312;
 
         # The restriction-free check surface needs no GPU and no weights.
+        # Light = no torch (grader is pure numpy/scipy/trimesh; byte-compile imports nothing) ->
+        # fast and cache-friendly on hosted CI runners. Only the uvraster shim needs torch.
+        checkPyLight = pkgsCpu.python312.withPackages (p: [ p.numpy p.scipy p.trimesh p.pytest ]);
         checkPy = pkgsCpu.python312.withPackages (p: [ p.numpy p.scipy p.trimesh p.torch p.pytest ]);
 
         extensions = pkgs.callPackage ./nix/extensions.nix { python3 = py; };
@@ -52,9 +55,9 @@
 
         checks = {
           # Hermetic: the true-correspondence grader on a synthetic fixture (no GPU, no data).
-          grader-synthetic = pkgs.runCommand "grader-synthetic" { buildInputs = [ checkPy ]; } ''
+          grader-synthetic = pkgs.runCommand "grader-synthetic" { buildInputs = [ checkPyLight ]; } ''
             cd ${self}
-            CUDA_VISIBLE_DEVICES="" ${checkPy}/bin/python it6/tests/test_grader_synthetic.py
+            CUDA_VISIBLE_DEVICES="" ${checkPyLight}/bin/python it6/tests/test_grader_synthetic.py
             touch $out
           '';
           # Hermetic: the FOSS nvdiffrast stand-in's own tests.
@@ -64,9 +67,9 @@
             touch $out
           '';
           # Every source file byte-compiles.
-          byte-compile = pkgs.runCommand "byte-compile" { buildInputs = [ checkPy ]; } ''
+          byte-compile = pkgs.runCommand "byte-compile" { buildInputs = [ checkPyLight ]; } ''
             cd ${self}
-            ${checkPy}/bin/python -m compileall -q it6 scripts uvraster *.py
+            ${checkPyLight}/bin/python -m compileall -q it6 scripts uvraster *.py
             touch $out
           '';
         };
