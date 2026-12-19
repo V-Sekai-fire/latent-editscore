@@ -5,7 +5,7 @@ SPDX-PackageDownloadLocation = "https://github.com/V-Sekai-fire/latent-editscore
 # Our own files that cannot carry an inline SPDX comment (JSON) or that we annotate
 # in aggregate (Markdown, dotfiles, the Nix lock).
 [[annotations]]
-path = ["levels.json", "**.md", ".gitignore", "flake.lock", ".github/**"]
+path = ["levels.json", "**.md", ".gitignore", "flake.lock", ".github/**", "LICENSE"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 K. S. Ernest (iFire) Lee"
 SPDX-License-Identifier = "MIT"
