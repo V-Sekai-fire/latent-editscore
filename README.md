@@ -81,11 +81,17 @@ nix develop              # a CUDA-13 shell with torch + extensions + uvraster
 nix run .#milestone-a    # the GPU run — needs a CUDA GPU, A3D_ROOT, HF_HOME, FRONTIER_IT1
 ```
 
-`nix flake check` runs in a sandbox with no GPU and no weights, so it validates the
-restriction-free surface (the synthetic Gate-0 grader, the uvraster shim, byte-compilation,
-and that the extensions build). The full `nix run .#milestone-a` needs a real CUDA GPU and the
-user-supplied inputs above. Mitsuba 3 is not in nixpkgs; the optional preview is available via
-the `withPreview` flag (a pinned Mitsuba/Dr.Jit wheel).
+`nix flake check` / CI run in a sandbox with no GPU and no weights, so they validate the
+**restriction-free surface**: the synthetic Gate-0 grader, the uvraster shim, and
+byte-compilation. The full `nix run .#milestone-a` needs a real CUDA GPU and the user-supplied
+inputs above. Mitsuba 3 is not in nixpkgs; the optional preview is available via the
+`withPreview` flag (a pinned Mitsuba/Dr.Jit wheel).
+
+**Status of the GPU build.** The three CUDA extensions (`flex_gemm`, `cumesh`, `o_voxel`) are
+pinned by commit in `nix/extensions.nix` and built from source against nixpkgs' CUDA-13 torch.
+Getting them to compile hermetically (and validating the full GPU run on a 4090) is the active
+hardening target; treat those derivations as work-in-progress until this note says otherwise.
+The hermetic non-GPU checks above are green.
 
 ## License
 
